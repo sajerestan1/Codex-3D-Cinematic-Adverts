@@ -21,3 +21,8 @@
 - Notes:
 
 Never record passwords, cookies, access tokens, private session URLs or personal voice samples in this file.
+
+- Final video approval (date/version and ratios):
+- Verified cover files for each approved ratio:
+- Title, description and relevant tags delivered:
+- Publication status:

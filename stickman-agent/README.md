@@ -27,3 +27,7 @@ The upstream instructions are third-party reference material. Review their behav
 ## Validation
 
 Pilot with one short story. Check that the master character stays consistent, all clips contain expected narration, scene order is correct, Auto Align runs, the project is saved, and the final video export is verified. Log any unverified QA steps rather than claiming success.
+
+## After approval of the finished video
+
+After the user approves the finished, verified cut, follow the [release package gate](RELEASE_PACKAGE.md): one separately composed cover per approved export ratio, plus the video title, description and relevant tags. A production/pilot approval or export queue does not count. Nothing is posted as part of this step. Use the approved 2D master character and a strong moment from the actual story. Keep all characters in the same style, and keep the cover truthful to the exported cut.
