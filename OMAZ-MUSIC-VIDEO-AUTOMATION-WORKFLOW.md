@@ -77,7 +77,7 @@ For a long music video, use a clean visual loop or restrained slow movement; avo
 
 ## Step 6 — Upload package
 
-Prepare metadata before opening YouTube Studio:
+After the user approves the verified finished video, complete the [release package](RELEASE_PACKAGE.md), including the matching finished cover(s). The title and thumbnail concept from Step 2 are drafts, not the finished release cover. Prepare metadata privately before opening YouTube Studio:
 - Title: chosen after real search/competitor review.
 - Description: first two lines clearly state the genre and use case; then provide tracklist/timestamps if available, listening suggestions and accurate credits/licensing details.
 - Playlist: choose the closest existing functional playlist (LoFi Music, Study Music, Sleep Music, Relaxing Music, Ambient Music) and, when appropriate, one story/destination playlist.
