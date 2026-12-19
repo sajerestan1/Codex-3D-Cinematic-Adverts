@@ -1,6 +1,18 @@
 # VideoExpress production guides
 
-For a 3D cartoon ad, start with the [ad production guide](ads/README.md). In Codex, open this repository and say what you want to advertise. Attach the original video for a recreation or describe the offer for a new ad. Label any examples meant for visual style only.
+For a 3D cartoon ad, start with the [ad production guide](ads/README.md). Label any examples meant for visual style only.
+
+### How to use this
+
+Open the repository in Codex and say something like:
+
+> Recreate this attached video as a cinematic 3D cartoon ad using VideoExpress AI.
+
+Or:
+
+> Create a 30-second 3D cartoon ad for a restaurant promoting its online ordering service.
+
+### Run the intake check locally
 
 To run the intake check yourself, use Python 3.10+ and install FFmpeg with ffprobe on your PATH for video inputs.
 
