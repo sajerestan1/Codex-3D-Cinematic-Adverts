@@ -1,14 +1,16 @@
-# Make a cinematic 3D cartoon ad with VideoExpress AI
+# Produce a cinematic 3D ad with VideoExpress and CloneVoice
 
-Open this repo in Codex and describe the ad. Codex uses the instructions in [AGENTS.md](../AGENTS.md) to identify the job. The Python helper checks inputs and creates a worksheet. Production needs an editor and access to VideoExpress. GitHub does not monitor your downloads or start renders on its own.
+Follow [the agent rules](../AGENTS.md) through delivery. The scripts run locally. The agent operates the two services and edits the downloaded media. A completed job includes the checked MP4.
 
 ## 1. Choose the starting point
 
+Ask **“Would you like 16:9 landscape or 9:16 vertical?”** whenever the current brief leaves the choice open. Wait before generating anything. Use the user's explicit choice in intake, the image composition, every VideoExpress shot, the edit timeline and the final check. When both are requested, run two jobs. A reference clip can have a different ratio.
+
 Try either request in Codex.
 
-> Recreate the attached ad as a vertical 3D cartoon. Keep the offer and timing. Use the second video only for its lighting and animation quality. Give me a natural synthetic voice and a finished MP4.
+> Recreate the attached ad as a vertical 3D cartoon. Keep the offer and timing. Use the second video only for its lighting and animation quality. Give me the Mason Hartley preset in CloneVoice and a finished MP4.
 
-> Make a 26-second ad from scratch for a salon that takes online bookings. The customer needs a Saturday appointment. End with “Book your visit” and direct viewers to the link in our profile. Use warm cinematic 3D animation.
+> Make a 26-second landscape ad from scratch for a salon that takes online bookings. The customer needs a Saturday appointment. End with “Book your visit” and direct viewers to the link in our profile. Use warm cinematic 3D animation.
 
 For manual intake, use Python 3.10+ and install FFmpeg with ffprobe on PATH for video inspection. Run from the repository root. Replace the sample paths with trusted local files.
 
@@ -22,15 +24,19 @@ For manual intake, use Python 3.10+ and install FFmpeg with ffprobe on PATH for 
 | Only a style sample | Ask what the ad should sell and what viewers should do. |
 
 ~~~sh
-python ads/intake.py "original.mp4"
-python ads/intake.py "original.mp4" --style "lighting.mov" --brief "Keep timing and replace the voice"
-python ads/intake.py --brief "Sell weekday appointments to commuters"
-python ads/intake.py --style "lighting.mov" --brief "Create a new salon booking ad"
+python ads/intake.py "original.mp4" --aspect 16:9
+python ads/intake.py "original.mp4" --style "lighting.mov" --aspect 9:16 --brief "Keep timing and replace the voice"
+python ads/intake.py --aspect 16:9 --seconds 30 --brief "Sell weekday appointments to commuters"
+python ads/intake.py --aspect 9:16 --style "lighting.mov" --brief "Create a new salon booking ad"
 ~~~
 
 The helper checks actual media streams and prints the mode and a unique job folder under `ads/private/`. Open `intake.json` for filenames, dimensions, duration, audio presence and the brief. Fill in `plan.md` as you go. Frame rate is a fraction. Check displayed orientation for rotated footage.
 
 Codex uses the request to identify each clip's purpose. The CLI uses the paths you give it. Mark each style sample with `--style`. Use `--mode recreate` to require a source or `--mode scratch` to prevent accidental recreation. For links, obtain an accessible local source before running the helper. Git ignores the private folder but does not encrypt it.
+
+Use `--seconds` for the requested duration, including any number stated in the brief. The helper treats brief text as prose. Without this flag it uses the original length or a 26-second planning default for a fresh concept. Use `--fps` if the brief changes the default 24 fps. For an exact runtime, choose a rate at which that number of seconds is a whole number of frames. Other times round to the nearest frame.
+
+Use `--voice "Preset Name"` for a different CloneVoice narrator. The default is Mason Hartley in US English. Use `--art supplied` for an existing master the user wants reused. Use `--audio supplied` for an authorized recording, `--audio ambient` for effects or music without speech, and `--audio silent` for an export without an audio track. Record the user's direction for those choices. If a previous worksheet has no target settings, run intake again with the original inputs and reuse approved assets.
 
 ## 2. Establish what the ad can promise
 
@@ -52,29 +58,37 @@ Example voice track for a fictional website review campaign:
 
 Use that wording only when the offer and comparison are accurate. For another business, replace the problem, demonstration and offer together.
 
-## 3. Plan the edit before generating clips
+## 3. Plan the edit around a visible change
 
-This example follows the salon ad. Adapt the timings to the recording. The character stays silent while the narrator speaks.
+Use the finished BuildForge fence story as a quality benchmark. Copy its attention to continuity, pacing and legibility. The cast, proof, duration and offer come from the current brief.
 
-| Seconds | Picture and acting | Text and sound |
+| Time in the 50-second example | What the viewer sees | What to check |
 | --- | --- | --- |
-| 0–4 | Customer leans toward her phone. Her finger hesitates. | “Ready to book.” Then “Where’s the button?” |
-| 4–10 | Push closer as she searches. Show each step separately. | Highlight Learn more, View services, Book an appointment. Put a soft tap at each change, around 5.42, 6.90 and 8.38 seconds. |
-| 10–15 | Cut wider. She spots the button and taps once. Her eyebrows relax. | Show the redesigned button, then “Booking screen” around 12.57 seconds. Label the fictional demo. |
-| 15–20 | Hold the relieved smile while the camera pulls back. | Introduce the review offer and verified email. Show the subject as it is spoken. |
-| 20–26 | Cut to a quiet end card. | Keep the email and subject readable while the narrator explains what the viewer receives. |
+| 0–4.75 s | A wet homeowner sets down his keys and checks his phone. | The clock says 9:47 p.m. The keys land on the table. The rain softens indoors. |
+| 4.75–11.75 s | His broken fence photo gives way to a local company page. The only button says “Call now”. | The closed hours and the single action are visible together. His finger hesitates. |
+| 11.75–16.25 s | He puts the phone down. Cut back to the same man as the narrator introduces the fix. | Keep the actor, light, table and device matched. Let the reaction register. |
+| 16.25–27.75 s | “BuildForge demo” shows “Request a quote”. He attaches the same photo, types “Two panels need replacing.” and taps “Send”. | Show “Request received” long enough to read. A request is different from a confirmed job. |
+| 27.75–35 s | He sets down his phone, lifts his mug and takes a sip. | His hands release the phone before lifting the mug. Leave a breath after the confirmation. |
+| 35–50 s | A short question leads into the free review offer. The email and subject hold together for about 11 seconds. | Compare the address and subject to the brief character by character, including punctuation. |
 
-For a different duration, time the cuts to spoken phrases. Protect at least a few seconds for the destination. If a URL is long, remove competing copy before reducing its size.
+For a shorter ad, cut secondary action first. Protect the proof and reading time. Write one row per shot in `plan.md`, including the exact screen copy, voice cue and final in/out points. Time the edit to the downloaded performance.
 
-## 4. Create the character and scene
+## 4. Create full-size artwork in VideoExpress AI
 
-Choose the character's features, clothing, prop, hand positions and environment. Record those details once. Reuse an approved portrait as the starting image for related shots. Leave space above the eyes for a small logo and keep vital action out of the caption area.
+Use the image generation controls in [VideoExpress](https://app.videoexpress.ai/) for fresh art. Check the current tools, selected aspect and available allowance before generation. For supplied artwork, choose the approved files and log their origin. When generation is unavailable, recover access or report the blocker. Keep the master and each variation in the job folder.
 
-**Example still prompt**
+1. Establish one hero portrait. Record the face, age, silhouette, hair, clothing texture, accessories, dominant hand, prop color and light direction. Aim for a full-resolution master in the delivery shape. Inspect at 100% and at phone size. Reject soft eyes, plastic-looking skin, distorted grips, unreadable silhouettes and invented logos.
+2. Use the approved image as the reference for each new camera position. Compare the variants side by side before animation. Match location, weather and prop placement. Keep an unobstructed area for captions.
+3. For **9:16**, stack the face, action and caption space vertically. For **16:9**, use the wider room to establish context, keep the actor and action on balanced thirds and cut close enough to read the device. Recompose for each shape. Avoid stretching, automatic center crops and blurred filler bars.
+4. Make a separate front-facing screen plate. Preserve all corners, the thumb, case and matching light. Keep the display blank for compositing. Create product shots, attachments and background art separately. A landscape banner can sit inside a vertical phone screen.
 
-> Vertical 9:16 frame from a theatrical 3D animated film. A Nigerian woman in her late twenties sits in a warm salon waiting area. Deep brown skin, expressive brown eyes, faint freckles, two textured curly puffs, small gold hoops, teal cable knit sweater. She holds a lavender phone upright in her left hand. Her right index finger hovers just above the unseen screen. Her eyebrows knit as she searches. Frame her face and both hands in a three-quarter medium close-up. Warm side light catches loose curls. Soft shadows, visible knit fibers, arched brass mirror, amber bottles, blurred leather chair and plants behind her. Natural proportions, readable silhouette, no text or logos.
+**Example master frame**
 
-Check where her eyes point, which side of the phone faces the viewer, whether the grip is plausible and whether both hands have the correct anatomy. Correct the still before rendering. If the screen must appear, make a separate front-facing insert and add accurate interface text in the editor.
+> A cinematic 3D cartoon medium shot at table height. An adult homeowner with short black curls, a trimmed beard and expressive brown eyes studies a navy phone in his left hand. His right index finger hovers above the glass. He wears a rust waffle-knit sweater. Silver keys with a burgundy fob rest on the left of the walnut table, a steaming sage mug on the right. Amber pendant light models his face. Rain on a blue window gives his curls a cool rim. Show a natural grip, individual knit fibres and soft shadows. Keep the screen turned toward him, mouth closed, space below the action. No lettering.
+
+**Example reverse angle**
+
+> Reference the same homeowner and kitchen. Over his wrist, frame the phone square to the camera. Use the same sleeve and left hand. Keep each finger outside the black display. The walnut table, keys on the left and sage mug on the right fall softly out of focus. Show the complete device large enough for readable controls.
 
 ## 5. Animate in VideoExpress AI
 
@@ -82,40 +96,59 @@ These are the controls used for this project. If an option is missing, verify th
 
 1. Open [VideoExpress](https://app.videoexpress.ai/). Use an empty project or a new project for this ad. Preserve existing edits.
 2. Expand Media Library, choose Images and select Upload file → Add files. Choose the portrait, upload it and confirm its name and dimensions. Skip the upload if the same asset is already there.
-3. Choose Create with AI → Create Video From Prompt. Select Vertical 9:16. Under Use from Library, open Images, select the portrait and click Choose. Verify the preview.
+3. Choose Create with AI → Create Video From Prompt. Select Landscape 16:9 or Vertical 9:16 to match intake. Under Use from Library, open Images, select the portrait and click Choose. Verify the preview.
 4. Choose Image Type 3D. Put the motion instructions in Video and Audio Prompt. Leave public gallery sharing off. For separate narration, leave Lipsync HD and Narration Video off.
 5. Under Advanced Mode, select Video Only (No Sound) and Manual Video Length. Use 10 seconds for each example shot. Disable automatic prompt enhancement when exact movement matters. For shorter clips, divide the action at a natural pause.
 6. Confirm the settings and available allowance before clicking Create Video once. If a purchase or extra charge is needed, obtain approval first. Record the confirmation in the private worksheet. A receipt means the render is queued.
 7. For the second shot, reselect the same approved frame if necessary. Replace the motion prompt and check duration and privacy again. Use a wider cut to make the change of pose intentional. For a seamless continuation, start from the previous ending frame instead.
-8. Open Media Library → My Media → My AI Videos. Match each finished render by its prompt and preview. Download the original MP4 from the clip menu. Rename the local copies search.mp4 and relief.mp4. Inspect the downloaded files before relying on library duration labels.
+8. Open Media Library → My Media → My AI Videos. Match each finished render by its prompt and preview. Download the original MP4 from the clip menu. Use distinct local filenames for each take. Inspect the downloaded files before relying on library duration labels.
 
-**Search, 10 seconds**
+**Problem shot**
 
-> One uninterrupted vertical 3D cartoon shot. Push slowly toward the woman in the warm salon. She silently searches the lavender phone. Her gaze scans, she blinks and tilts her head. From second four she makes three small taps with her right index finger, pausing to read between each. She remains puzzled. The phone stays upright in her left hand with its back facing us. Keep both hands visible. Loose curls and earrings sway gently. Preserve her facial features, sweater texture and golden rim light. No dialogue, lettering, graphics or cuts.
+> A tired homeowner hesitates over his navy phone. One continuous shot, gentle push in. He scans the screen, scrolls once, then holds his finger above the glass. His brows knit. He lowers the phone onto the table and releases it. The mug and keys stay still. Rain trails down the window. Preserve his face, curls and sweater. Silent performance, no text or cuts.
 
-**Relief, 10 seconds**
+**Resolution shot**
 
-> Begin with the same woman studying her phone. She spots the button and taps once decisively. Her finger lifts away, eyebrows relax and her eyes brighten. She smiles, leans back and gives a small satisfied nod. The camera slowly widens to reveal the salon. Preserve her two hair puffs, hoop earrings, teal sweater, left-hand phone grip and warm lighting. No dialogue, lettering, graphics or cuts.
+> Return to the same approved frame. He taps once and his expression softens. He places the phone flat, releases it, picks up the sage mug by its handle and takes a small sip. The camera eases back. Preserve the amber light and blue window reflections. The keys stay put. Silent performance, no text or cuts.
 
-Review the first, middle and last frames, then watch at normal speed. If a finger melts into the phone or the face changes, shorten the action and regenerate only the affected shot. If the tap count differs, cut to an accurate interface insert. A generated gesture alone cannot prove a product claim.
+Wait for every render to finish. Check the library before retrying a submission that timed out. Download original files and inspect the beginning, middle, end and every handoff at normal speed and frame by frame. Reject identity drift, extra fingers, sliding objects, unintended speech, abrupt cuts, watermarks and a static image standing in for action. Trim a faulty tail or regenerate only the affected beat with one simpler action. Check the new join. Keep foreground action animated through VideoExpress.
 
-## 6. Assemble the voice, graphics and final export
+## 6. Direct the voice in CloneVoice AI
 
-Use the approved voice recording or a natural synthetic narrator when authorized. Never describe a synthetic performance as human-recorded. Make separate takes for the hook, problem, solution, offer, subject and benefit. For this example, place them near 0.26, 4.25, 10.15, 15.10, 18.95 and 21.85 seconds. Listen for brand pronunciation and rushed syllables. Adjust pauses before speeding up speech.
+1. Open [CloneVoice](https://app.clonevoice.ai/) and choose Create Audio. Give the take a unique job and version name. Verify the selected voice and language on screen. For an English ad with no other direction, use **Mason Hartley, US English**. This is a synthetic preset. A request for a human recording needs a recording or explicit permission to use a preset.
+2. Write short spoken phrases. Keep exact approved wording and use a separate pronunciation spelling where needed. Test a line with the brand, numbers and the hardest phrase. Start at normal speed with a conversational delivery. Listen before committing to the pace.
+3. Review the segments, generate, wait for completion and download the actual audio. Log voice, language, take ID, file and speed. Compare the whole audio with the intended script, including sentence endings. Watch for dropped words, unnatural pauses, invented lines and accent changes.
+4. If rushed, try a slower performance and move pauses to actual picture changes. The fence ad used a slower take plus the complete “Then he hits Send” from the first take. Keep the best reading of each line, match levels and listen across every splice. If a script revision failed to save, check the downloaded words again.
+5. Keep narration separate from music, effects and source audio. Mute original dialogue under replacement narration. Default to quiet scene sound and synchronized taps. Use music only when it serves the brief. Check for masking on a small speaker. Aim for a narrated mix near −16 LUFS integrated and at most −1 dBTP after AAC encoding. The benchmark measured −16 LUFS and −2.1 dBTP.
 
-In your editor, place search.mp4 at zero and relief.mp4 at ten seconds. Trim extra frames at the join. Add the final card from second 20 through 26. Put the voice on its own track, licensed or original music beneath it, and quiet click sounds at the visible button changes. Lower the music until every word is clear on a phone speaker.
+## 7. Build the interface and finish the edit
 
-Add the logo, button labels and contact information as editable overlays. For this look, use deep teal (#092F30), warm cream (#FFF4DC), peach (#FFBB78) and mint (#99E7C7). Pair a readable serif headline with a bold sans-serif address. Use a dark gradient behind lower text. Keep key text within the central 85% of the width and above platform controls. Check the destination character by character. Cut cleanly to the closing card so two email addresses never overlap.
+Composite real, editable text on the phone plate. Map the insert to the screen corners and track movement. Keep button positions consistent through the comparison. Animate taps, progressive typing and confirmation at the corresponding voice cues. Verify every state against the offer. Label fictional demos visibly.
 
-Export vertical 1080 × 1920, H.264 MP4, 24 fps for these shots, AAC audio at 48 kHz. Keep working files separate from the delivery copy. Verify the export with these commands.
+Keep primary copy within the central 85% of the width, clear of platform controls. Put captions low, ideally one or two short lines on a soft contrast gradient. Check both the keyboard and bottom button at their closest approach to the captions. On the closing card use one prominent action and a high-contrast address. Hold the full contact information for at least one comfortable read aloud. A longer address needs more space and time.
+
+Export each requested aspect in H.264 MP4, square pixels, constant target frame rate, yuv420p and 48 kHz AAC where audio was requested. Start all tracks at zero. For 50 seconds at 24 fps, export exactly 1,200 frames. Inspect the actual file after encoding.
+
+## 8. Inspect and deliver
+
+Replace `JOB` with the job path printed by intake. Keep the draft and final copy at different paths. Use FFmpeg with blackdetect, freezedetect, silencedetect and ebur128 support.
 
 ~~~sh
-ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration,sample_rate -of json final.mp4
-ffmpeg -v error -i final.mp4 -f null -
+python ads/finish.py JOB cut.mp4
 ~~~
 
-Watch the exported file once muted and once with sound. Can a viewer identify the problem, improvement and next action without audio? Does narration agree with the visible demo? Look for duplicated titles, clipped hands, sudden pose changes, mispronunciations, black frames and missing audio. Confirm both streams reach the intended end. Deliver the MP4 and mention any unresolved differences. Keep publication separate from production.
+Inspection decodes the complete video and audio. It checks container, framing, frame count, timing, audio mode, sample rate, true peak and narrated loudness (−18 to −14 LUFS). It prints possible black frames, freezes and long silences for review. A still end card or deliberate pause may be appropriate. Inspect each flagged time. Repair accidental gaps, missing endings, black frames and frozen action before continuing.
 
-## Check the detector
+Open the printed `review-*.json` in the private job folder. Each new cut or changed intake gets a different review. Keep the hashes and measurements intact.
 
-From the repository root run `python -m unittest discover -s ads -v`. The tests run locally without calling VideoExpress. For an end-to-end intake check, pass a real MP4 and verify the resulting intake.json against its known timing and audio.
+- Under `sources`, add a row for each master frame, VideoExpress download and applicable voice take. Copy the row structure for additional sources. Use real local files with paths relative to the job folder or absolute paths. Keyframes and motion sources must have at least 720 pixels on the shorter side. Use the actual render and audio IDs. Keep raw downloads even when using trimmed extracts.
+- Under `review`, write specific observations for the exact cut. Check the character and hand movements, action timings, interface, caption placement, exact offer and contact details. Watch the whole ad muted at viewing size. Listen from start to finish with the picture. Note the words, frame times and changes you verified. If flags appear, record the reason for each intentional hold or pause.
+- Fix defects, re-export, rerun inspection and review the new file. Never copy approval across versions. A technical pass cannot establish creative quality or authenticate a service ID. Report a blocker honestly when a required check cannot be done.
+
+~~~sh
+python ads/finish.py JOB cut.mp4 --deliver outputs/ad.mp4
+~~~
+
+Delivery repeats technical checks, verifies the source files and review for the cut and intake, and copies the checked bytes to a new MP4. Use a new filename for a revision. Give the user the actual link, runtime, orientation, narrator and any limitations. Publishing requires its own instruction.
+
+Run `python -m unittest discover -s ads -v` from the repository root to check the workflow helpers. Tests use local fixtures and mocks.

@@ -1,0 +1,1 @@
+For commercial ads, read and follow [AGENTS.md](AGENTS.md) and [the production guide](ads/README.md). Ask for 16:9 or 9:16 before generation if unspecified. Use VideoExpress AI and CloneVoice AI. Complete the private review and run `ads/finish.py --deliver` before reporting completion.

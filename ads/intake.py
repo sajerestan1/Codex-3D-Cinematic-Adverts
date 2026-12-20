@@ -2,23 +2,33 @@
 import argparse
 import json
 import math
+from fractions import Fraction
 from pathlib import Path
 import subprocess
 from datetime import datetime
 import tempfile
 
 
-def inspect_video(path):
+def probe(path):
     if not path.is_file():
-        raise ValueError(f"Cannot read source file {path}")
-    if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"}:
-        raise ValueError("Use a video for intake. Supply still artwork separately.")
+        raise ValueError(f"Cannot read media file {path}")
     try:
         result = subprocess.run(
             ["ffprobe", "-v", "error", "-protocol_whitelist", "file",
              "-show_streams", "-show_format", "-of", "json", str(path.resolve())],
             capture_output=True, timeout=30, check=True)
-        data = json.loads(result.stdout)
+        return json.loads(result.stdout)
+    except FileNotFoundError as e:
+        raise ValueError("Install ffprobe or put it on PATH.") from e
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        raise ValueError(f"Cannot inspect {path} with ffprobe") from e
+
+
+def inspect_video(path):
+    if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"}:
+        raise ValueError("Use a video for intake. Supply still artwork separately.")
+    data = probe(path)
+    try:
         streams = data["streams"]
         video = next(s for s in streams if s["codec_type"] == "video"
                      and not s.get("disposition", {}).get("attached_pic"))
@@ -29,10 +39,7 @@ def inspect_video(path):
                     width=video["width"], height=video["height"],
                     fps=video.get("avg_frame_rate"),
                     audio=any(s["codec_type"] == "audio" for s in streams))
-    except FileNotFoundError as e:
-        raise ValueError("Install ffprobe or put it on PATH.") from e
-    except (OSError, subprocess.SubprocessError, KeyError, TypeError,
-            StopIteration, ValueError) as e:
+    except (KeyError, TypeError, StopIteration, ValueError) as e:
         raise ValueError(f"Cannot verify a timed video stream in {path}") from e
 
 
@@ -50,38 +57,82 @@ def classify(sources, styles, brief, mode="auto"):
     return "recreate" if sources else "scratch"
 
 
+FORMATS = {"16:9": (1920, 1080), "9:16": (1080, 1920)}
+FORMAT_QUESTION = "Would you like 16:9 landscape or 9:16 vertical?"
+
+
+def choose_aspect(aspect):
+    if aspect is None:
+        try:
+            aspect = input(FORMAT_QUESTION + " ").strip()
+        except EOFError:
+            aspect = ""
+    if aspect not in FORMATS:
+        raise ValueError(f"{FORMAT_QUESTION} Pass --aspect 16:9 or --aspect 9:16.")
+    return aspect
+
+
+def target_spec(seconds, aspect, fps, audio, voice, art="videoexpress"):
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError("Use a positive number of seconds.")
+    width, height = FORMATS[aspect]
+    try:
+        rate = Fraction(fps)
+    except (ValueError, ZeroDivisionError) as e:
+        raise ValueError("Use a frame rate such as 24 or 30000/1001.") from e
+    if rate <= 0 or seconds * rate < 1:
+        raise ValueError("Target needs at least one frame at a positive rate.")
+    if audio == "clonevoice" and not voice.strip():
+        raise ValueError("Name the CloneVoice preset.")
+    return dict(seconds=seconds, aspect=aspect, width=width, height=height, fps=str(rate), art=art,
+                audio=audio, voice=voice.strip() if audio == "clonevoice" else None)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", nargs="*", type=Path)
     parser.add_argument("--style", action="append", default=[], type=Path)
     parser.add_argument("--brief", default="")
     parser.add_argument("--mode", choices=["auto", "recreate", "scratch"], default="auto")
+    parser.add_argument("--seconds", type=float, help="Requested runtime, overriding source length")
+    parser.add_argument("--aspect", choices=FORMATS, help=FORMAT_QUESTION)
+    parser.add_argument("--art", choices=["videoexpress", "supplied"], default="videoexpress")
+    parser.add_argument("--fps", default="24")
+    parser.add_argument("--audio", choices=["clonevoice", "supplied", "ambient", "silent"],
+                        default="clonevoice")
+    parser.add_argument("--voice", default="Mason Hartley", help="CloneVoice preset")
     args = parser.parse_args()
     try:
         mode = classify(args.source, args.style, args.brief, args.mode)
         source = inspect_video(args.source[0]) if args.source else None
         styles = [inspect_video(p) for p in args.style]
+        seconds = args.seconds if args.seconds is not None else (source["seconds"] if source else 26)
+        target = target_spec(seconds, choose_aspect(args.aspect), args.fps, args.audio,
+                             args.voice, args.art)
     except ValueError as e:
         parser.error(str(e))
     base = Path(__file__).resolve().parent / "private"
     base.mkdir(exist_ok=True)
     job = Path(tempfile.mkdtemp(prefix=datetime.now().strftime("%Y%m%d-"), dir=base))
-    info = dict(mode=mode, brief=args.brief, original=source, style_only=styles)
+    info = dict(mode=mode, brief=args.brief, original=source, style_only=styles, target=target)
     (job / "intake.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     task = ("Map the original voice, claims, cuts and titles to timestamps."
             if source else "Write one customer problem, one demonstration and one action.")
-    duration = source["seconds"] if source else 26
     plan = f"""# Ad worksheet — {mode}
 
-{task} Target {duration} seconds unless the brief overrides it.
+{task}
+Target {seconds:g} seconds, {target['aspect']} at {target['width']}x{target['height']}, {target['fps']} fps.
+Art source {target['art']}. Audio {target['voice'] or target['audio']}.
 Read intake.json for this job only. Use style clips only for visual direction.
 
 - [ ] Verify audience, offer, proof, spelling, destination and audio rights.
 - [ ] Record the hook, obstacle, solution and call to action below.
-- [ ] Check the character frame and screen direction before rendering.
-- [ ] Record each private VideoExpress render and downloaded filename.
-- [ ] Mix voice, music and effects. Verify timing and all visible copy.
-- [ ] Review the final vertical MP4 on a phone and check stream metadata.
+- [ ] Record the master still, image source, lighting, wardrobe, props and screen direction.
+- [ ] For narration, log CloneVoice preset, language, take ID and downloaded file. Listen word by word.
+- [ ] Record each private VideoExpress shot ID, download, in/out frames and any retakes.
+- [ ] Check the full-size insert, tap timing, captions, sound mix and final address.
+- [ ] Run ads/finish.py. Watch muted and with audio at phone size. Resolve flags and record evidence.
+- [ ] Run ads/finish.py with --deliver and give the user the verified MP4.
 
 | Time | Voice and sound | Character action | Exact overlay | Render file |
 | --- | --- | --- | --- | --- |
