@@ -72,9 +72,9 @@ class ProductionTests(unittest.TestCase):
 
     def test_missing_review_and_source_and_stale_hash(self):
         expected = template(self.target, [])
-        expected.update(cut_sha256="v2", intake_sha256="brief")
+        expected.update(cut_sha256="v2", intake_sha256="brief", checks_sha256="v1", measured={})
         report = template(self.target, [])
-        report.update(cut_sha256="v1", intake_sha256="brief")
+        report.update(cut_sha256="v1", intake_sha256="brief", checks_sha256="v1", measured={})
         with tempfile.TemporaryDirectory() as folder:
             job = Path(folder)
             cut = job / "cut.mp4"
@@ -84,7 +84,7 @@ class ProductionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checked"):
                 verify_review(job, cut, report, expected)
             report["review"] = {key: "Reviewed the last scene" for key in expected["review"]}
-            report["sources"]["keyframes"][0]["file"] = "missing.png"
+            report["sources"]["keyframes"][0].update(file="missing.png", image_id="test")
             with self.assertRaisesRegex(ValueError, "Cannot read media"):
                 verify_review(job, cut, report, expected)
 

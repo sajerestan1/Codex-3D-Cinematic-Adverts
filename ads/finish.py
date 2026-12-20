@@ -11,7 +11,11 @@ import shutil
 import subprocess
 import tempfile
 
-from intake import FORMATS, probe
+from intake import FORMATS, prepare_job, probe
+from quality import narrated, score_review, score_template
+from verify_audio import verify_audio
+from verify_frames import VIDEO_FILTERS, verify_frames
+from verify_text import verify_text
 
 
 def require(condition, message):
@@ -68,7 +72,7 @@ def inspect_cut(cut, target):
     frames = check_streams(probe(cut), target)
     command = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror",
                "-protocol_whitelist", "file", "-i", str(cut), "-map", "0:v:0",
-               "-vf", "blackdetect=d=0.25:pix_th=0.02,freezedetect=n=-55dB:d=3"]
+               "-vf", VIDEO_FILTERS]
     sound = target["audio"] != "silent"
     if sound:
         command += ["-map", "0:a:0", "-af",
@@ -77,14 +81,7 @@ def inspect_cut(cut, target):
     result = subprocess.run(command, capture_output=True, text=True, errors="replace")
     log = result.stderr
     require(result.returncode == 0, "Full decode failed. " + log[-600:])
-    decoded = re.findall(r"^frame=(\d+)$", result.stdout, re.M)
-    require(decoded and int(decoded[-1]) == frames, "Decoded frame count differs from target.")
-    require(not re.search(r"freeze_start: 0(?:\.0+)?\s*$", log, re.M) or "freeze_end:" in log,
-            "The entire picture is frozen. Check the motion render.")
-    for black in re.findall(r"black_duration:([\d.]+)", log):
-        require(float(black) < target["seconds"] - .1, "The picture is black throughout.")
-    flags = [line.split("] ")[-1] for line in log.splitlines()
-             if any(tag in line for tag in ("black_start:", "freeze_start:", "silence_start:"))]
+    flags = verify_frames(log, result.stdout, frames)
     measured = {"frames": frames, "inspect_at_seconds": flags}
     if sound:
         loudness = re.search(r"I:\s+(-?[\d.]+) LUFS", log)
@@ -93,7 +90,7 @@ def inspect_cut(cut, target):
         level, true_peak = float(loudness[1]), float(peak[1])
         measured.update(lufs=level, true_peak_db=true_peak)
         require(true_peak <= -1, f"True peak {true_peak} dBTP exceeds -1 dBTP.")
-        if target["audio"] in ("clonevoice", "supplied"):
+        if narrated(target):
             require(-18 <= level <= -14, f"Narrated mix measures {level} LUFS. Aim for -16 LUFS.")
         else:
             require(level > -60, "Audio is effectively silent.")
@@ -105,24 +102,26 @@ def template(target, flags):
                  exact_offer_and_destination="", action_and_caption_timing="")
     evidence = dict(keyframes=[dict(source=target["art"], file="")],
                     videoexpress=[dict(render_id="", file="")])
+    if target["art"] == "videoexpress":
+        evidence["keyframes"][0]["image_id"] = ""
     if target["audio"] == "clonevoice":
         evidence["clonevoice"] = [dict(preset=target["voice"], audio_id="", file="")]
     if target["audio"] == "supplied":
         evidence["supplied_voice"] = [dict(file="")]
     if target["audio"] != "silent":
         notes["full_listen_and_mix"] = ""
-    if flags:
-        notes["flagged_intervals"] = ""
-    return {"sources": evidence, "review": notes}
+    for flag in flags:
+        notes[f"inspect {flag}"] = ""
+    return {"sources": evidence, "review": notes, "scorecard": score_template(target),
+            "unresolved_defects": None}
 
 
 def verify_review(job, cut, report, expected):
-    for key in ("cut_sha256", "intake_sha256"):
-        require(report[key] == expected[key], "Cut or brief changed. Inspect the new version.")
+    for key in ("cut_sha256", "intake_sha256", "checks_sha256", "measured"):
+        require(report[key] == expected[key], "Cut, brief, checks or measurements changed. Inspect again.")
     for key in expected["review"]:
         note = report["review"].get(key)
-        require(isinstance(note, str) and note.strip().lower() not in
-                {"", "yes", "ok", "pass", "todo", "n/a", "true", "done"},
+        require(isinstance(note, str) and len(note.strip()) >= 15,
                 f"Record what you checked for {key}.")
     for group, fields in expected["sources"].items():
         rows = report["sources"].get(group)
@@ -182,13 +181,26 @@ def main():
         brief_hash = digest(intake)
         info = json.loads(intake.read_text(encoding="utf-8-sig"))
         require("art" in info.get("target", {}), "Legacy worksheet. Rerun intake with the intended target.")
+        target = info["target"]
+        criteria = job / "checks.json"
+        initial_setup = not criteria.is_file()
+        prepare_job(job, target)
+        require(not initial_setup, f"Created {criteria}. Set the approved script and screen checks first.")
+        criteria_hash = digest(criteria)
+        checks = json.loads(criteria.read_text(encoding="utf-8-sig"))
         checksum = digest(cut)
-        measured = inspect_cut(cut, info["target"])
-        require(checksum == digest(cut) and brief_hash == digest(intake),
-                "Input changed during inspection. Retry.")
-        expected = template(info["target"], measured["inspect_at_seconds"])
-        expected.update(cut_sha256=checksum, intake_sha256=brief_hash, measured=measured)
-        review = job / f"review-{checksum[:12]}-{brief_hash[:8]}.json"
+        revision = f"{checksum[:12]}-{brief_hash[:8]}-{criteria_hash[:8]}"
+        measured = inspect_cut(cut, target)
+        measured["text_samples"] = verify_text(cut, checks, target)
+        if narrated(target):
+            heard = job / f"heard-{revision}.srt"
+            measured.update(verify_audio(cut, checks, heard))
+        require(checksum == digest(cut) and brief_hash == digest(intake)
+                and criteria_hash == digest(criteria), "Input changed during inspection. Retry.")
+        expected = template(target, measured["inspect_at_seconds"])
+        expected.update(cut_sha256=checksum, intake_sha256=brief_hash, checks_sha256=criteria_hash,
+                        measured=measured)
+        review = job / f"review-{revision}.json"
         print(json.dumps(measured, indent=2))
         if not args.deliver:
             if not review.exists():
@@ -197,10 +209,14 @@ def main():
             print(f"Technical checks passed. Creative review required in {review}")
             return
         require(review.is_file(), "Run inspection and review this exact cut and brief first.")
-        verify_review(job, cut, json.loads(review.read_text(encoding="utf-8-sig")), expected)
+        report = json.loads(review.read_text(encoding="utf-8-sig"))
+        verify_review(job, cut, report, expected)
+        score = score_review(report, target)
         deliver(cut, args.deliver, checksum)
-        print(f"Verified delivery {args.deliver.resolve()}  SHA-256 {checksum}")
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, ZeroDivisionError,
+        print(f"Verified delivery {args.deliver.resolve()}  Score {score:.1f}/100  SHA-256 {checksum}")
+    except KeyError as error:
+        parser.error(f"Missing field {error}. Check intake.json, checks.json and the review against the guide.")
+    except (OSError, ValueError, TypeError, AttributeError, ZeroDivisionError,
             subprocess.SubprocessError) as error:
         parser.error(str(error))
 

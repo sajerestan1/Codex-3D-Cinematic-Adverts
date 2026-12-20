@@ -4,9 +4,12 @@ import json
 import math
 from fractions import Fraction
 from pathlib import Path
+import shutil
 import subprocess
 from datetime import datetime
 import tempfile
+
+from quality import check_sheet
 
 
 def probe(path):
@@ -88,6 +91,19 @@ def target_spec(seconds, aspect, fps, audio, voice, art="videoexpress"):
                 audio=audio, voice=voice.strip() if audio == "clonevoice" else None)
 
 
+def prepare_job(job, target):
+    """Add missing worksheets to a new or existing job without replacing completed work."""
+    root = Path(__file__).resolve().parent.parent / "templates"
+    for name in ("storyboard", "character-reference", "shot-list", "quality-scorecard"):
+        destination = job / f"{name}.md"
+        if not destination.exists():
+            shutil.copyfile(root / destination.name, destination)
+    checks = job / "checks.json"
+    if not checks.exists():
+        with checks.open("x", encoding="utf-8") as file:
+            json.dump(check_sheet(target), file, indent=2)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", nargs="*", type=Path)
@@ -116,6 +132,7 @@ def main():
     job = Path(tempfile.mkdtemp(prefix=datetime.now().strftime("%Y%m%d-"), dir=base))
     info = dict(mode=mode, brief=args.brief, original=source, style_only=styles, target=target)
     (job / "intake.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+    prepare_job(job, target)
     task = ("Map the original voice, claims, cuts and titles to timestamps."
             if source else "Write one customer problem, one demonstration and one action.")
     plan = f"""# Ad worksheet — {mode}
@@ -126,17 +143,14 @@ Art source {target['art']}. Audio {target['voice'] or target['audio']}.
 Read intake.json for this job only. Use style clips only for visual direction.
 
 - [ ] Verify audience, offer, proof, spelling, destination and audio rights.
-- [ ] Record the hook, obstacle, solution and call to action below.
-- [ ] Record the master still, image source, lighting, wardrobe, props and screen direction.
+- [ ] Complete storyboard.md and set the approved script and screen copy in checks.json.
+- [ ] Compare the master, views and expressions in character-reference.md before animation.
 - [ ] For narration, log CloneVoice preset, language, take ID and downloaded file. Listen word by word.
-- [ ] Record each private VideoExpress shot ID, download, in/out frames and any retakes.
+- [ ] Complete shot-list.md with VideoExpress IDs, downloads, in/out frames and any retakes.
 - [ ] Check the full-size insert, tap timing, captions, sound mix and final address.
-- [ ] Run ads/finish.py. Watch muted and with audio at phone size. Resolve flags and record evidence.
+- [ ] Run ads/finish.py. Watch muted and with audio at phone size. Resolve flags and use quality-scorecard.md to score the review JSON.
 - [ ] Run ads/finish.py with --deliver and give the user the verified MP4.
 
-| Time | Voice and sound | Character action | Exact overlay | Render file |
-| --- | --- | --- | --- | --- |
-| | | | | |
 """
     (job / "plan.md").write_text(plan, encoding="utf-8")
     print(mode, job)

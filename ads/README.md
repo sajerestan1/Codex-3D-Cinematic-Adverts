@@ -30,7 +30,7 @@ python ads/intake.py --aspect 16:9 --seconds 30 --brief "Sell weekday appointmen
 python ads/intake.py --aspect 9:16 --style "lighting.mov" --brief "Create a new salon booking ad"
 ~~~
 
-The helper checks actual media streams and prints the mode and a unique job folder under `ads/private/`. Open `intake.json` for filenames, dimensions, duration, audio presence and the brief. Fill in `plan.md` as you go. Frame rate is a fraction. Check displayed orientation for rotated footage.
+The helper checks actual media streams and prints the mode and a unique job folder under `ads/private/`. Open `intake.json` for filenames, dimensions, duration, audio presence and the brief. Follow `plan.md` and complete the storyboard, character reference and shot list in that folder. [Check local recognition support](#local-recognition-setup) before rendering. Frame rate is a fraction. Check displayed orientation for rotated footage.
 
 Codex uses the request to identify each clip's purpose. The CLI uses the paths you give it. Mark each style sample with `--style`. Use `--mode recreate` to require a source or `--mode scratch` to prevent accidental recreation. For links, obtain an accessible local source before running the helper. Git ignores the private folder but does not encrypt it.
 
@@ -40,7 +40,7 @@ Use `--voice "Preset Name"` for a different CloneVoice narrator. The default is 
 
 ## 2. Establish what the ad can promise
 
-Record the brand as spelled, intended buyer, offer and conditions, next action, destination, platform, language and target length. Ask only for missing facts that would change the result. Never invent business results, prices, testimonials, availability or contact details.
+Follow [creative direction](../CREATIVE_DIRECTOR.md). Record the brand as spelled, intended buyer, offer and conditions, next action, destination, platform, language and target length. Ask only for missing facts that would change the result. Never invent business results, prices, testimonials, availability or contact details.
 
 ### When recreating
 
@@ -52,7 +52,7 @@ Write one row per beat in the worksheet. Describe what changes for the customer.
 
 Write one sentence in the customer's words. For example, “I know what I want, but I can’t find where to book.” Show what makes that difficult. Demonstrate the improvement and end with one action. Read the script aloud before setting shot lengths. For a 26-second spot, start with about 45–55 spoken words. Leave room for reactions and the final address.
 
-Example voice track for a fictional website review campaign:
+A fictional website review campaign might use these lines.
 
 > She was ready to book. But where was the button? On the old site, it took three taps to reach the booking screen. With the new homepage, it takes one. Email us your website link for a free review. We’ll send you three practical fixes.
 
@@ -60,22 +60,13 @@ Use that wording only when the offer and comparison are accurate. For another bu
 
 ## 3. Plan the edit around a visible change
 
-Use the finished BuildForge fence story as a quality benchmark. Copy its attention to continuity, pacing and legibility. The cast, proof, duration and offer come from the current brief.
+Use the [50-second BuildForge benchmark](../benchmarks/buildforge-after-closing.md) to compare continuity, pacing and legibility. The cast, proof, duration and offer come from the current brief.
 
-| Time in the 50-second example | What the viewer sees | What to check |
-| --- | --- | --- |
-| 0–4.75 s | A wet homeowner sets down his keys and checks his phone. | The clock says 9:47 p.m. The keys land on the table. The rain softens indoors. |
-| 4.75–11.75 s | His broken fence photo gives way to a local company page. The only button says “Call now”. | The closed hours and the single action are visible together. His finger hesitates. |
-| 11.75–16.25 s | He puts the phone down. Cut back to the same man as the narrator introduces the fix. | Keep the actor, light, table and device matched. Let the reaction register. |
-| 16.25–27.75 s | “BuildForge demo” shows “Request a quote”. He attaches the same photo, types “Two panels need replacing.” and taps “Send”. | Show “Request received” long enough to read. A request is different from a confirmed job. |
-| 27.75–35 s | He sets down his phone, lifts his mug and takes a sip. | His hands release the phone before lifting the mug. Leave a breath after the confirmation. |
-| 35–50 s | A short question leads into the free review offer. The email and subject hold together for about 11 seconds. | Compare the address and subject to the brief character by character, including punctuation. |
-
-For a shorter ad, cut secondary action first. Protect the proof and reading time. Write one row per shot in `plan.md`, including the exact screen copy, voice cue and final in/out points. Time the edit to the downloaded performance.
+For a shorter ad, cut secondary action first. Protect the proof and reading time. Complete one block per shot in `shot-list.md`, including the exact screen copy, voice cue and final in/out points. Time the edit to the downloaded performance.
 
 ## 4. Create full-size artwork in VideoExpress AI
 
-Use the image generation controls in [VideoExpress](https://app.videoexpress.ai/) for fresh art. Check the current tools, selected aspect and available allowance before generation. For supplied artwork, choose the approved files and log their origin. When generation is unavailable, recover access or report the blocker. Keep the master and each variation in the job folder.
+Complete the [character sheet](../CHARACTER_CONSISTENCY.md) before animation. Use the image generation controls in [VideoExpress](https://app.videoexpress.ai/) for fresh art. Check the current tools, selected aspect and available allowance before generation. For supplied artwork, choose the approved files and log their origin. When generation is unavailable, recover access or report the blocker. Keep the master and each variation in the job folder.
 
 1. Establish one hero portrait. Record the face, age, silhouette, hair, clothing texture, accessories, dominant hand, prop color and light direction. Aim for a full-resolution master in the delivery shape. Inspect at 100% and at phone size. Reject soft eyes, plastic-looking skin, distorted grips, unreadable silhouettes and invented logos.
 2. Use the approved image as the reference for each new camera position. Compare the variants side by side before animation. Match location, weather and prop placement. Keep an unobstructed area for captions.
@@ -92,7 +83,7 @@ Use the image generation controls in [VideoExpress](https://app.videoexpress.ai/
 
 ## 5. Animate in VideoExpress AI
 
-These are the controls used for this project. If an option is missing, verify the current equivalent before submitting.
+Use the [motion and take selection guide](../VIDEOEXPRESS_DIRECTOR.md). These are the controls used for this project. If an option is missing, verify the current equivalent before submitting.
 
 1. Open [VideoExpress](https://app.videoexpress.ai/). Use an empty project or a new project for this ad. Preserve existing edits.
 2. Expand Media Library, choose Images and select Upload file → Add files. Choose the portrait, upload it and confirm its name and dimensions. Skip the upload if the same asset is already there.
@@ -115,11 +106,13 @@ Wait for every render to finish. Check the library before retrying a submission 
 
 ## 6. Direct the voice in CloneVoice AI
 
+Use [voice direction](../CLONEVOICE_DIRECTOR.md) for pacing and pronunciation and [sound design](../SOUND_DESIGN.md) for the final mix.
+
 1. Open [CloneVoice](https://app.clonevoice.ai/) and choose Create Audio. Give the take a unique job and version name. Verify the selected voice and language on screen. For an English ad with no other direction, use **Mason Hartley, US English**. This is a synthetic preset. A request for a human recording needs a recording or explicit permission to use a preset.
 2. Write short spoken phrases. Keep exact approved wording and use a separate pronunciation spelling where needed. Test a line with the brand, numbers and the hardest phrase. Start at normal speed with a conversational delivery. Listen before committing to the pace.
 3. Review the segments, generate, wait for completion and download the actual audio. Log voice, language, take ID, file and speed. Compare the whole audio with the intended script, including sentence endings. Watch for dropped words, unnatural pauses, invented lines and accent changes.
 4. If rushed, try a slower performance and move pauses to actual picture changes. The fence ad used a slower take plus the complete “Then he hits Send” from the first take. Keep the best reading of each line, match levels and listen across every splice. If a script revision failed to save, check the downloaded words again.
-5. Keep narration separate from music, effects and source audio. Mute original dialogue under replacement narration. Default to quiet scene sound and synchronized taps. Use music only when it serves the brief. Check for masking on a small speaker. Aim for a narrated mix near −16 LUFS integrated and at most −1 dBTP after AAC encoding. The benchmark measured −16 LUFS and −2.1 dBTP.
+5. Keep narration separate from music, effects and source audio. Mute original dialogue under replacement narration. Default to quiet scene sound and synchronized taps. Use music only when requested. Check for masking on a small speaker. Aim for a narrated mix near −16 LUFS integrated and at most −1 dBTP after AAC encoding. The benchmark measured −16 LUFS and −2.1 dBTP.
 
 ## 7. Build the interface and finish the edit
 
@@ -131,24 +124,59 @@ Export each requested aspect in H.264 MP4, square pixels, constant target frame 
 
 ## 8. Inspect and deliver
 
-Replace `JOB` with the job path printed by intake. Keep the draft and final copy at different paths. Use FFmpeg with blackdetect, freezedetect, silencedetect and ebur128 support.
+Replace `JOB` with the job path printed by intake. Keep the candidate and final copy at different paths. The agent completes the worksheets, runs the checks and repairs failures. Client footage and transcripts stay local.
+
+### Local recognition setup
+
+Use Python 3.10+ and FFmpeg with ffprobe, blackframe, freezedetect, silencedetect and ebur128. Check the installed filters with `ffmpeg -filters`. The scripts use the Python standard library. The following dependencies are specific to what the brief calls for.
+
+- **Narration** requires FFmpeg with the whisper audio filter. Check `ffmpeg -h filter=whisper`. For English, save the [Whisper base English GGML model](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin) as `ads/private/ggml-base.en.bin` or set the environment variable `AD_WHISPER_MODEL` to a trusted local model path. Use a multilingual model and set `speech_language` to the spoken language code for other languages. The filter runs on CPU. No transcription service receives the ad.
+- **Screen copy** requires Tesseract on PATH with the right language data, or on Windows the included PowerShell helper and an installed Windows OCR language pack. Tesseract takes priority. The defaults are `eng` for Tesseract and `en-US` for Windows. Set `AD_OCR_LANG` for another language. If local policy prevents running the helper, use Tesseract. No need to weaken execution policy.
+
+### Set the acceptance checks
+
+Intake writes `JOB/checks.json`. The first inspection of an older job adds missing worksheets without replacing existing ones. Use the approved words and design before checking the export. This short example assumes a vertical eight-second ad.
+
+~~~json
+{
+  "speech_language": "en",
+  "script": "Send your photo. Your request is already waiting.",
+  "screen_text": [
+    {"text": "Send", "start": 2.0, "end": 3.5, "box": [400, 1164, 235, 88]},
+    {"text": "Request received", "start": 4.0, "end": 7.8, "box": [120, 640, 840, 125]}
+  ],
+  "no_screen_text_reason": ""
+}
+~~~
+
+- Use the exact spoken script. The checker ignores case and sentence punctuation, normalises curly apostrophes and accepts equivalent time separators. Write numbers as spoken or use the equivalent printed number after checking the sound. Do not copy detected errors into the script.
+- Include each essential button, confirmation, price, destination, subject line and condition. Use one line per crop. Specify the first readable time and exclusive end in seconds. Each box is `[left, top, width, height]` in final output pixels. Include ascenders and descenders, keep adjacent labels out, and split a moving insert into separate stable intervals.
+- The checker samples the first, middle and last frames of each window, with extra samples for long holds. It preserves case, punctuation and digits when comparing text. Review intervening frames, text size, contrast, safe areas and captions visually. An unlisted region cannot be checked automatically.
+- If the approved brief has no readable text, use an empty `screen_text` list and explain why in `no_screen_text_reason`. Do not use this for OCR failures. Ambient and silent jobs omit the script and language fields.
+
+### Check the actual file
 
 ~~~sh
 python ads/finish.py JOB cut.mp4
 ~~~
 
-Inspection decodes the complete video and audio. It checks container, framing, frame count, timing, audio mode, sample rate, true peak and narrated loudness (−18 to −14 LUFS). It prints possible black frames, freezes and long silences for review. A still end card or deliberate pause may be appropriate. Inspect each flagged time. Repair accidental gaps, missing endings, black frames and frozen action before continuing.
+Inspection decodes the complete MP4. It checks container, framing, frame count, timing, audio mode, sample rate, true peak and narrated loudness (−18 to −14 LUFS). A frame with at least 98% of luma values below 21 blocks delivery. Inspect the reported frame and remove gaps. The current standard also rejects fully black fades. Freezes and long silences require a written explanation for each flagged interval.
 
-Open the printed `review-*.json` in the private job folder. Each new cut or changed intake gets a different review. Keep the hashes and measurements intact.
+Screen mismatches give the time, expected words and OCR reading. Inspect the exact crop and overlay at that frame. Narrated cuts produce a private `heard-*.srt` file with estimated times. Listen to the original and the encoded mix at each difference. If recognition is mistaken, check the crop, language, written number form or local model. Never waive a mismatch or substitute the expected script for the detected words.
 
-- Under `sources`, add a row for each master frame, VideoExpress download and applicable voice take. Copy the row structure for additional sources. Use real local files with paths relative to the job folder or absolute paths. Keyframes and motion sources must have at least 720 pixels on the shorter side. Use the actual render and audio IDs. Keep raw downloads even when using trimmed extracts.
-- Under `review`, write specific observations for the exact cut. Check the character and hand movements, action timings, interface, caption placement, exact offer and contact details. Watch the whole ad muted at viewing size. Listen from start to finish with the picture. Note the words, frame times and changes you verified. If flags appear, record the reason for each intentional hold or pause.
-- Fix defects, re-export, rerun inspection and review the new file. Never copy approval across versions. A technical pass cannot establish creative quality or authenticate a service ID. Report a blocker honestly when a required check cannot be done.
+### Review and release
+
+Open the printed `review-*.json`. A changed cut, intake or checks file needs a fresh review. Keep hashes and measurements intact.
+
+- Under `sources`, add a row for each master frame, VideoExpress download and applicable voice take. Copy the row structure for additional sources. Supply real local files relative to the job folder or use absolute paths. Keyframes and motion sources need at least 720 pixels on the shorter side. Include actual image, render and audio IDs where requested. Keep raw downloads even when using trimmed extracts.
+- Follow [the repair cycle](../SELF_REVIEW.md). Under `review`, record specific observations, action timings, interface, caption placement, exact offer and contact details. Explain each deliberate hold or pause.
+- Complete `scorecard` using [the rubric](../templates/quality-scorecard.md). Enter integer points and distinct evidence for each applicable category. Leave the computed export row unchanged. Replace `unresolved_defects` with a list of issues. Set it to `[]` only after all issues have been resolved. A score below 95% blocks release.
+- Re-export after a repair and repeat inspection and playback. The checks cannot authenticate a service ID, grade acting or hear a mispronounced name reliably. Report any blocker honestly.
 
 ~~~sh
 python ads/finish.py JOB cut.mp4 --deliver outputs/ad.mp4
 ~~~
 
-Delivery repeats technical checks, verifies the source files and review for the cut and intake, and copies the checked bytes to a new MP4. Use a new filename for a revision. Give the user the actual link, runtime, orientation, narrator and any limitations. Publishing requires its own instruction.
+Delivery repeats the automated checks and verifies the review and source files before copying the checked bytes. Use a new filename for a revision. Give the user a working link, runtime, orientation, narrator and any limitations. Publishing requires its own instruction.
 
-Run `python -m unittest discover -s ads -v` from the repository root to check the workflow helpers. Tests use local fixtures and mocks.
+Run `python -m unittest discover -s ads -v` from the repository root to test the helpers without using production accounts or credits.
